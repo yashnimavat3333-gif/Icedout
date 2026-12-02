@@ -86,10 +86,16 @@ export default function CustomerTrust() {
           ))}
         </ul>
 
-        <div className="mt-10">
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            to="/reviews"
+            className="inline-flex min-h-12 items-center bg-[linear-gradient(180deg,#f6ead0_0%,#c6a15b_48%,#8d6b32_100%)] px-6 text-sm font-medium uppercase tracking-[0.16em] text-[#1a1206]"
+          >
+            Read the reviews
+          </Link>
           <Link
             to="/shop"
-            className="inline-flex min-h-12 items-center bg-[linear-gradient(180deg,#f6ead0_0%,#c6a15b_48%,#8d6b32_100%)] px-6 text-sm font-medium uppercase tracking-[0.16em] text-[#1a1206]"
+            className="inline-flex min-h-12 items-center border border-[#8d6b32] px-6 text-sm font-medium uppercase tracking-[0.16em] text-[#1a1206]"
           >
             Explore the Collection
           </Link>

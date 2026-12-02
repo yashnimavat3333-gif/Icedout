@@ -169,6 +169,7 @@ const Header = () => {
     { name: "Shop", path: "/shop" },
     { name: "Collections", path: "/collections" },
     { name: "About", path: "/about" },
+    { name: "Reviews", path: "/reviews" },
     { name: "Contact", path: "/contact" },
   ];
 
@@ -215,7 +216,7 @@ const Header = () => {
               />
             </Link>
 
-            <nav className="flex space-x-8">
+            <nav className="flex space-x-6">
               {navItems.map((item) =>
                 item.name === "Shop" ? (
                   <div

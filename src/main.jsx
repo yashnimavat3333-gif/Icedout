@@ -22,6 +22,7 @@ const CategoryPage = lazy(() => import("./pages/CategoryPage.jsx"));
 const CategoriesPage = lazy(() => import("./pages/CategoriesPage.jsx"));
 const ProductList = lazy(() => import("./components/products/ProductList.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
+const Reviews = lazy(() => import("./pages/Reviews.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
 const CartPage = lazy(() => import("./pages/CartPage.jsx"));
 const SearchResults = lazy(() => import("./components/SearchResults.jsx"));
@@ -207,6 +208,14 @@ const router = createBrowserRouter([
         element: (
           <Suspense fallback={<RouteLoader />}>
             <About />
+          </Suspense>
+        ),
+      },
+      {
+        path: "/reviews",
+        element: (
+          <Suspense fallback={<RouteLoader />}>
+            <Reviews />
           </Suspense>
         ),
       },

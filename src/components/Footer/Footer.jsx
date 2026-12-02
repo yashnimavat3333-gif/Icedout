@@ -46,6 +46,11 @@ function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/reviews" className="hover:text-white transition">
+                  Reviews
+                </Link>
+              </li>
+              <li>
                 <Link to="/shop" className="hover:text-white transition">
                   Shop
                 </Link>

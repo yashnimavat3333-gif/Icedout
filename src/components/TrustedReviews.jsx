@@ -74,7 +74,7 @@ function TrustedReviews() {
         </div>
         <ul className="mt-8 flex flex-col items-center gap-2 text-sm text-gray-700 sm:flex-row sm:justify-center sm:gap-8">
           <li>Free worldwide shipping</li>
-          <li>PayPal or debit/credit card</li>
+          <li>PayPal checkout</li>
           <li>7-day easy returns</li>
         </ul>
         <p className="mt-6 text-center text-sm">
