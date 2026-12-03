@@ -192,10 +192,16 @@ const Header = () => {
             backgroundColor: '#0c2418', 
             color: '#f6ead0',
             textAlign: 'center', 
-            padding: '8px 12px', 
+            padding: '10px', 
             fontWeight: 'bold',
+            // CLS Fix: Reserve explicit height to prevent layout shift
             minHeight: '2.5rem',
+            height: '2.5rem',
             lineHeight: '1.25rem',
+            // Ensure text doesn't cause reflow
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             position: 'relative'
           }}
         >
@@ -206,7 +212,7 @@ const Header = () => {
             <Star className="xmas-twinkle h-3.5 w-3.5" color="#f6ead0" />
             <Snowflake className="h-4 w-4" />
           </span>
-          BUY ANY 2 PRODUCTS AND GET A VAN CLEEF BRACELET ALSO FREE
+          CHRISTMAS GIFTING  /  FREE EARRINGS WITH EVERY ORDER  /  WORLDWIDE SHIPPING
         </div>
         <OrnamentGarland />
         <SaleOfferBar />

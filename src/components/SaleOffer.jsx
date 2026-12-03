@@ -85,8 +85,7 @@ export function SaleOfferBar() {
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 py-2 sm:px-5">
         <BraceletPhoto className="h-12 w-12 shrink-0" />
         <Link to="/shop" className="min-w-0 flex-1">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#e8d7a8]">48-hour Christmas sale</p>
-          <p className="text-sm leading-tight text-white">Buy any 2, bracelet included</p>
+          <p className="text-sm leading-tight text-white">Buy 2 products and get the Van Cleef bracelet free</p>
         </Link>
         <SaleCountdown ms={ms} />
         <Link
