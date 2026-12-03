@@ -4,6 +4,7 @@ import { Client, Databases, Query } from "appwrite";
 import ProductCard from "../components/products/ProductCard";
 import conf from "../conf/conf";
 import SpinnerLoader from "../components/SpinnerLoader";
+import { Holly, Star } from "../components/ChristmasGraphics";
 
 const PRODUCTS_PER_PAGE = 10;
 const ABOVE_FOLD_COUNT = 8;
@@ -133,9 +134,12 @@ const CategoryPage = ({ category: propCategory }) => {
   return (
     <div className="container min-h-screen mx-auto px-4 py-12">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="flex items-center gap-3 text-3xl font-bold text-gray-900">
+          <Holly className="h-8 w-8 shrink-0" />
           {(category?.name || categoryName || "All Products").toUpperCase()}
+          <Star className="xmas-twinkle h-4 w-4 shrink-0" />
         </h1>
+        <p className="mt-2 text-sm text-[#0c2418]">A gift they can wear this Christmas.</p>
         <p className="text-gray-600 mt-2">
           {totalCount > 0 ? (
             <>

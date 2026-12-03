@@ -1,4 +1,5 @@
 import { Menu, Search, ShoppingBag, User, X, LogOut, ChevronDown } from "lucide-react";
+import { OrnamentGarland, Snowflake, Star } from "../ChristmasGraphics";
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import authService from "../../appwrite/auth";
@@ -187,7 +188,8 @@ const Header = () => {
         {/* CLS Fix: Reserve fixed height for announcement bar to prevent layout shift */}
         <div 
           style={{ 
-            backgroundColor: 'white', 
+            backgroundColor: '#0c2418', 
+            color: '#f6ead0',
             textAlign: 'center', 
             padding: '10px', 
             fontWeight: 'bold',
@@ -198,11 +200,20 @@ const Header = () => {
             // Ensure text doesn't cause reflow
             whiteSpace: 'nowrap',
             overflow: 'hidden',
-            textOverflow: 'ellipsis'
+            textOverflow: 'ellipsis',
+            position: 'relative'
           }}
         >
-          FREE WORLDWIDE SHIPPING  /  SECURE PAYPAL PAYMENT  /  7 DAYS EASY RETURNS
+          <span className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 sm:inline-flex" aria-hidden="true">
+            <Snowflake className="h-4 w-4" />
+          </span>
+          <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 sm:inline-flex" aria-hidden="true">
+            <Star className="xmas-twinkle h-3.5 w-3.5" color="#f6ead0" />
+            <Snowflake className="h-4 w-4" />
+          </span>
+          CHRISTMAS GIFTING  /  FREE EARRINGS WITH EVERY ORDER  /  WORLDWIDE SHIPPING
         </div>
+        <OrnamentGarland />
         
      
         {/* Desktop Header */}

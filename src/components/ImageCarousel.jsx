@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Holly, Star } from "./ChristmasGraphics";
 
 const ImageCarousel = () => {
   const navigate = useNavigate();
@@ -160,6 +161,11 @@ const ImageCarousel = () => {
           }}
         >
           {/* CLS Fix: Reserve space for headline to prevent reflow */}
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c6a15b]/80 bg-[#0c2418]/80 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-[#f6ead0]">
+            <Holly className="h-5 w-5" />
+            Christmas gifting
+            <Star className="xmas-twinkle h-3.5 w-3.5" color="#f6ead0" />
+          </p>
           <h1 
             className="text-2xl md:text-4xl lg:text-5xl font-light text-white text-center mb-4 max-w-4xl"
             style={{
@@ -175,7 +181,7 @@ const ImageCarousel = () => {
             Iced-Out Watches &amp; Jewellery
           </h1>
           <p className="text-sm md:text-base text-white text-center mb-5 max-w-xl" style={{ pointerEvents: "none", textShadow: "0 1px 8px rgba(0,0,0,0.45)" }}>
-            Statement pieces with free worldwide shipping and PayPal checkout.
+            Give a piece they will wear. The earrings come free with every order.
           </p>
           
           {/* CLS Fix: Reserve space for button */}
@@ -193,9 +199,9 @@ const ImageCarousel = () => {
               // Prevent layout shift
               flexShrink: 0
             }}
-            aria-label="Shop the collection"
+            aria-label="Shop Christmas gifts"
           >
-            Shop the Collection
+            Shop Christmas gifts
           </button>
         </div>
       </div>

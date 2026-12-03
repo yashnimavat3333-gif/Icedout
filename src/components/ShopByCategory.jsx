@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import productService from "../appwrite/config"; // Adjust if your path is different
+import { Holly, Star } from "./ChristmasGraphics";
 
 const ShopByCategory = () => {
   const scrollRef = useRef(null);
@@ -142,6 +143,11 @@ const ShopByCategory = () => {
               Discover Our <br className="hidden md:block" />
               Categories
             </h3>
+            <p className="mt-3 flex items-center gap-2 text-sm text-[#0c2418]">
+              <Holly className="h-6 w-6" />
+              Watches, chains, and bracelets, ready to give.
+              <Star className="xmas-twinkle h-3.5 w-3.5" />
+            </p>
           </div>
           {categories.length > visibleCards && (
             <div className="flex space-x-3">

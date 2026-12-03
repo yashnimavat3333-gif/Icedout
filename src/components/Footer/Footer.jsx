@@ -1,11 +1,20 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaTwitter, FaFacebookF, FaInstagram } from "react-icons/fa";
+import { FaInstagram } from "react-icons/fa";
+import { Holly, OrnamentGarland, Star } from "../ChristmasGraphics";
 
 function Footer() {
   return (
-    <footer className="bg-black  bottom-0 text-white py-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <footer className="bg-black bottom-0 text-white">
+      <OrnamentGarland tone="dark" />
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 pb-2 pt-8 text-center">
+        <Holly className="h-8 w-8 shrink-0" />
+        <p className="text-sm uppercase tracking-[0.18em] text-[#f6ead0]">
+          Happy holidays from ICEYOUT. Give a piece they will keep.
+        </p>
+        <Star className="xmas-twinkle h-4 w-4 shrink-0" />
+      </div>
+      <div className="max-w-7xl mx-auto px-4 pb-12">
         {/* Main content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Company description */}

@@ -10,6 +10,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import CheckoutPayPalButtons from "../components/CheckoutPayPalButtons";
+import { Holly } from "../components/ChristmasGraphics";
 import { whatsAppHref } from "../components/WhatsAppFloatingButton";
 import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
 import { EarringPhoto } from "../components/PromoOffer";
@@ -794,7 +795,10 @@ const CheckoutPage = () => {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div>
-            <h1 className="text-4xl font-bold text-gray-800">Secure Checkout</h1>
+            <h1 className="flex items-center gap-2 text-4xl font-bold text-gray-800">
+              <Holly className="h-8 w-8" />
+              Secure Checkout
+            </h1>
             <div className="flex items-center gap-2 text-gray-600 mt-1">
               <Lock className="w-4 h-4" />
               <span className="text-sm">256-bit SSL Encrypted</span>
@@ -864,7 +868,7 @@ const CheckoutPage = () => {
                     <EarringPhoto className="h-16 w-16 shrink-0" alt="VVS moissanite stud earrings" />
                     <div className="flex-1">
                       <p className="text-sm">{PROMO_GIFT_DETAIL}</p>
-                      <p className="text-xs text-[#d9d0c3]">Your complimentary gift will be included with your order.</p>
+                      <p className="text-xs text-[#d9d0c3]">Your complimentary Christmas gift will be included with your order.</p>
                     </div>
                     <p className="text-sm">$0.00</p>
                   </div>

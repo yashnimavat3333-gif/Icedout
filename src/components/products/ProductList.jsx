@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import ProductCard from "./ProductCard";
 import productService from "../../appwrite/config";
+import { Holly, Star } from "../ChristmasGraphics";
 
 const CLIENT_PAGE_SIZE = 12; // Initial visible products (above fold)
 const SERVER_PAGE_SIZE = 16; // Products per server batch
@@ -294,9 +295,14 @@ export default function ProductList() {
 
       {/* Title + product count */}
       <div className="flex flex-col items-center p-4 text-center mb-8">
-        <h2 className="text-4xl font-bold mb-2 text-gray-800">
+        <h2 className="mb-2 flex items-center justify-center gap-3 text-4xl font-bold text-gray-800">
+          <Holly className="h-9 w-9" />
           {hasQuery ? "Search Results" : "All Products"}
+          <Star className="xmas-twinkle h-4 w-4" />
         </h2>
+        <p className="mb-2 text-sm uppercase tracking-[0.16em] text-[#0c2418]">
+          {hasQuery ? "Still looking for a gift" : "Find a Christmas gift"}
+        </p>
         {hasResults && (
           <p className="text-gray-600 text-lg">
             Showing{" "}

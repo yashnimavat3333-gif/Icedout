@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import ImageCarousel from "../components/ImageCarousel";
 import PromoOffer from "../components/PromoOffer";
+import ChristmasGifts from "../components/ChristmasGifts";
 import LiveVideoCall from "../components/LiveVideoCall";
 
 // Lazy load components below the fold for better initial load performance
@@ -58,6 +59,8 @@ function Home() {
           <LiveVideoCall variant="home" />
         </div>
       </section>
+
+      <ChristmasGifts />
 
       {/* ICEDOUT Collections - Lazy load (above reviews) */}
       <Suspense fallback={<SectionLoader />}>

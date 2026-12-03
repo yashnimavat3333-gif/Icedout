@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { cartLinesForServer, getStoredCoupon } from "../lib/offerStorage";
 import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
 import { EarringPhoto } from "../components/PromoOffer";
+import { GiftBox, Holly } from "../components/ChristmasGraphics";
 
 const CartPage = () => {
   const { cart, removeFromCart, clearCart } = useCart();
@@ -69,6 +70,7 @@ const CartPage = () => {
   if (cart.length === 0)
     return (
       <div className="min-h-screen flex flex-col justify-center items-center">
+        <GiftBox className="mb-4 h-12 w-12" />
         <h2 className="text-xl font-semibold text-gray-700 mb-4">
           Your Cart is Empty
         </h2>
@@ -83,7 +85,11 @@ const CartPage = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-light mb-8 text-gray-800">Shopping Cart</h1>
+      <h1 className="mb-3 flex items-center gap-3 text-3xl font-light text-gray-800">
+        <Holly className="h-8 w-8" />
+        Shopping Cart
+      </h1>
+      <p className="mb-8 text-sm text-[#0c2418]">Wrapped as a gift, with the earrings included when the order qualifies.</p>
       <div className="space-y-6">
         {cart.map((item) => (
           <div
@@ -136,7 +142,7 @@ const CartPage = () => {
           <div className="flex-1">
             <p className="text-xs uppercase tracking-[0.18em] text-[#d4bc86]">{PROMO_GIFT_NAME}</p>
             <p className="mt-1 text-sm">{PROMO_GIFT_DETAIL}</p>
-            <p className="text-xs text-[#d9d0c3]">One complimentary pair. Quantity and price cannot be changed.</p>
+            <p className="text-xs text-[#d9d0c3]">One complimentary pair for Christmas. Quantity and price cannot be changed.</p>
           </div>
           <p className="text-sm font-medium">$0.00</p>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SEO from "../components/SEO";
 import { whatsAppHref } from "../components/WhatsAppFloatingButton";
+import { FestiveMark } from "../components/ChristmasGraphics";
 
 const reviews = [
   {
@@ -97,7 +98,8 @@ export default function Reviews() {
 
       <section className="border-b border-[#c6a15b]/40">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-          <p className="text-[11px] uppercase tracking-[0.32em] text-[#8d6b32]">Reviews</p>
+          <FestiveMark />
+          <p className="mt-3 text-[11px] uppercase tracking-[0.32em] text-[#8d6b32]">Reviews</p>
           <h1
             className="mt-3 max-w-3xl text-4xl uppercase leading-[0.95] tracking-[0.04em] text-gray-950 sm:text-6xl"
             style={{ fontFamily: 'Palatino, "Palatino Linotype", Georgia, serif' }}

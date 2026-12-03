@@ -1,11 +1,20 @@
 // pages/Contact.jsx
 import React from "react";
+import { Holly, Star } from "../components/ChristmasGraphics";
 
 const Contact = () => {
   return (
     <div className="w-full bg-white py-16 px-4 sm:px-8 md:px-16 text-gray-800">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8 text-center">Contact Us</h1>
+        <div className="mb-4 flex items-center justify-center gap-2" aria-hidden="true">
+          <Holly className="h-8 w-8" />
+          <Star className="xmas-twinkle h-4 w-4" />
+          <Holly className="h-8 w-8" />
+        </div>
+        <h1 className="text-4xl font-bold mb-4 text-center">Contact Us</h1>
+        <p className="mb-8 text-center text-sm uppercase tracking-[0.16em] text-[#0c2418]">
+          Happy holidays. Tell us who the gift is for.
+        </p>
         <p className="text-lg text-center mb-12">
           We'd love to hear from you. Whether you have a question about a
           product, an order, or anything else — our team is ready to help.

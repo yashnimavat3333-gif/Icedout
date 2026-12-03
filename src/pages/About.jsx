@@ -14,6 +14,7 @@ import {
 import productService from "../appwrite/config";
 import SEO from "../components/SEO";
 import { whatsAppHref } from "../components/WhatsAppFloatingButton";
+import { Holly, Star } from "../components/ChristmasGraphics";
 
 const INSTAGRAM_URL =
   "https://www.instagram.com/iceyoutnyc?utm_source=ig_web_button_share_sheet&igsh=dTI2eGRldm8xZnRl";
@@ -232,6 +233,11 @@ export default function About() {
 
         <div className="relative mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-center px-5 pb-28 pt-24 sm:px-8 lg:pb-20 lg:pt-24">
           <div className="max-w-2xl border border-[#c6a15b]/30 bg-black/35 p-6 backdrop-blur-[2px] sm:p-10">
+            <p className="mb-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-[#f6ead0]">
+              <Holly className="h-6 w-6" />
+              Happy holidays
+              <Star className="xmas-twinkle h-3.5 w-3.5" color="#f6ead0" />
+            </p>
             <Eyebrow>ICEYOUT</Eyebrow>
             <h1 className="font-serif text-4xl leading-[1.05] text-white sm:text-6xl">
               The art of standing out.

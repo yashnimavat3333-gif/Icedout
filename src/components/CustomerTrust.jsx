@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { FestiveMark } from "./ChristmasGraphics";
 
 const shots = [
   {
@@ -49,7 +50,8 @@ export default function CustomerTrust() {
   return (
     <section className="bg-[#f6f3ec] py-16 sm:py-20" aria-labelledby="customer-trust-heading">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <p className="text-[11px] uppercase tracking-[0.32em] text-[#8d6b32]">From our customers</p>
+        <FestiveMark />
+        <p className="mt-3 text-[11px] uppercase tracking-[0.32em] text-[#8d6b32]">From our customers</p>
         <h2
           id="customer-trust-heading"
           className="mt-3 max-w-3xl text-3xl uppercase leading-tight tracking-[0.04em] text-gray-950 sm:text-5xl"

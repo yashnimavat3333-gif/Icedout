@@ -7,6 +7,7 @@ import { Footer, Header } from "./components";
 import { Outlet } from "react-router-dom";
 import WhatsAppFloatingButton from "./components/WhatsAppFloatingButton.jsx";
 import DiscountOfferPopup from "./components/DiscountOfferPopup.jsx";
+import { ChristmasStyles, HolidayBanner, Snowfall } from "./components/ChristmasGraphics.jsx";
 // ReactLenis disabled to prevent performance issues and periodic freezes
 
 function App() {
@@ -65,8 +66,11 @@ function App() {
   // Native browser scrolling is more performant and reliable
   return (
     <div className="min-h-screen flex flex-col justify-between">
+      <ChristmasStyles />
+      <Snowfall />
       <Header />
       <main className="bg-white min-h-screen">
+        <HolidayBanner />
         <Outlet />
       </main>
       <Footer />

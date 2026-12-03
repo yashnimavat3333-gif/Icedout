@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import productService from "../appwrite/config";
 import SpinnerLoader from "../components/SpinnerLoader";
+import { Holly, Star } from "../components/ChristmasGraphics";
 
 const CategoriesPage = () => {
   const [categories, setCategories] = useState([]);
@@ -38,7 +39,12 @@ const CategoriesPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-8 text-gray-900">All Categories</h1>
+      <h1 className="mb-3 flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <Holly className="h-8 w-8" />
+        All Categories
+        <Star className="xmas-twinkle h-4 w-4" />
+      </h1>
+      <p className="mb-8 text-sm text-[#0c2418]">Pick a category and give something they will wear.</p>
 
       {categories.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
