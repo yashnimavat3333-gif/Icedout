@@ -86,7 +86,7 @@ export function SaleOfferBar() {
         <BraceletPhoto className="h-12 w-12 shrink-0" />
         <Link to="/shop" className="min-w-0 flex-1">
           <p className="text-[10px] uppercase tracking-[0.2em] text-[#e8d7a8]">48-hour Christmas sale</p>
-          <p className="text-sm leading-tight text-white">Van Cleef bracelet included</p>
+          <p className="text-sm leading-tight text-white">Buy any 2, bracelet included</p>
         </Link>
         <SaleCountdown ms={ms} />
         <Link
@@ -114,10 +114,10 @@ export function SaleFeature() {
             className="mt-3 text-3xl leading-tight text-white sm:text-5xl"
             style={{ fontFamily: 'Palatino, "Palatino Linotype", Georgia, serif' }}
           >
-            Order now. A bracelet comes with it.
+            Add any 2 pieces. The bracelet comes too.
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f3e6d4] sm:text-base">
-            For the next 48 hours, every paid order includes one Surprise Van Cleef clover bracelet. The colour is the surprise. It is packed with the piece you choose and is not added to the price. The earrings still come too.
+            For the next 48 hours, any 2 pieces include one Surprise Van Cleef clover bracelet. The colour is the surprise. It is added when the second piece is in the order, and it is not added to the price. The earrings still come with the first piece.
           </p>
           <div className="mt-5">
             <SaleCountdown ms={ms} />
@@ -143,9 +143,43 @@ export function SaleGiftNote() {
     <div className="flex gap-3 border border-[#e8d7a8]/50 bg-[#3a0d12] p-3 text-white">
       <BraceletPhoto className="h-16 w-16 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#e8d7a8]">Included if you order in time</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#e8d7a8]">Buy any 2 pieces</p>
         <p className="mt-1 text-sm leading-relaxed text-[#f6ead0]">
-          {SALE_GIFT_NAME}. We choose the colour. It is not added to the price.
+          Add any 2 pieces and the {SALE_GIFT_NAME} is added to the order. We choose the colour. It is not added to the price.
+        </p>
+        <div className="mt-2">
+          <SaleCountdown ms={ms} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BraceletCartOffer({ pieceCount = 0 }) {
+  const { live, ms } = useSaleClock();
+  if (!live || pieceCount < 1) return null;
+
+  if (pieceCount >= 2) {
+    return (
+      <div className="mt-4 flex items-center gap-4 border border-[#e8d7a8]/50 bg-[#3a0d12] p-4 text-white">
+        <BraceletPhoto className="h-16 w-16 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs uppercase tracking-[0.18em] text-[#e8d7a8]">{SALE_GIFT_NAME}</p>
+          <p className="mt-1 text-sm">Added with these 2 pieces.</p>
+          <p className="text-xs text-[#f3e6d4]">We choose the colour. Quantity and price cannot be changed.</p>
+        </div>
+        <p className="text-sm font-medium">$0.00</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex gap-3 border border-[#e8d7a8]/50 bg-[#3a0d12] p-3 text-white">
+      <BraceletPhoto className="h-16 w-16 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#e8d7a8]">One more piece</p>
+        <p className="mt-1 text-sm leading-relaxed text-[#f6ead0]">
+          Add 1 more piece and the {SALE_GIFT_NAME} is added to this order.
         </p>
         <div className="mt-2">
           <SaleCountdown ms={ms} />

@@ -9,6 +9,8 @@ import {
   paidRequestLines,
   payableTotal,
   promoGiftLine,
+  cartQualifiesForBracelet,
+  paidPieceCount,
   saleGiftLine,
   saleIsLive,
   withPromoGift,
@@ -80,28 +82,54 @@ test("PayPal payable total excludes the gift", () => {
   assert.notEqual(payableTotal(lines), watch.lineTotal + 1);
 });
 
-test("the 48-hour sale adds one clover bracelet at zero without changing the payable total", () => {
+test("one paid piece during the sale does not include the bracelet", () => {
   const forced = saleGiftLine();
   forced.unitPrice = 90;
   forced.lineTotal = 450;
   forced.quantity = 5;
-  const lines = withPromoGift([watch, forced, saleGiftLine()], duringSale);
-  const bracelets = lines.filter((line) => line.productId === SALE_GIFT_ID);
-  assert.equal(bracelets.length, 1);
-  assert.equal(bracelets[0].name, "Surprise Van Cleef clover bracelet");
-  assert.equal(bracelets[0].quantity, 1);
-  assert.equal(bracelets[0].unitPrice, 0);
-  assert.equal(bracelets[0].lineTotal, 0);
+  const lines = withPromoGift([watch, forced], duringSale);
+  assert.equal(lines.some((line) => line.productId === SALE_GIFT_ID), false);
   assert.equal(lines.filter((line) => line.productId === PROMO_GIFT_ID).length, 1);
   assert.equal(payableTotal(lines), 540);
+  assert.equal(cartQualifiesForBracelet([{ id: "watch-1", price: 349.25, quantity: 1 }], duringSale), false);
+});
+
+test("two paid pieces add one clover bracelet at zero without changing the payable total", () => {
+  const second = { productId: "chain-2", name: "Chain", quantity: 1, unitPrice: 200, lineTotal: 200 };
+  const pair = { ...watch, quantity: 2, lineTotal: 1080 };
+  const fromTwoLines = withPromoGift([watch, second, saleGiftLine()], duringSale);
+  const fromQuantity = withPromoGift([pair], duringSale);
+  for (const lines of [fromTwoLines, fromQuantity]) {
+    const bracelets = lines.filter((line) => line.productId === SALE_GIFT_ID);
+    assert.equal(bracelets.length, 1);
+    assert.equal(bracelets[0].name, "Surprise Van Cleef clover bracelet");
+    assert.equal(bracelets[0].quantity, 1);
+    assert.equal(bracelets[0].unitPrice, 0);
+    assert.equal(bracelets[0].lineTotal, 0);
+    assert.equal(lines.filter((line) => line.productId === PROMO_GIFT_ID).length, 1);
+  }
+  assert.equal(payableTotal(fromTwoLines), 740);
+  assert.equal(payableTotal(fromQuantity), 1080);
+  assert.equal(paidPieceCount([watch, second]), 2);
+  assert.equal(
+    cartQualifiesForBracelet(
+      [
+        { id: "watch-1", price: 349.25, quantity: 1 },
+        { id: "chain-1", price: 200, quantity: 1 },
+      ],
+      duringSale
+    ),
+    true
+  );
 });
 
 test("the bracelet is not added once the 48-hour sale has ended", () => {
   const end = Date.parse(SALE_ENDS_AT);
-  const lines = withPromoGift([watch], end);
+  const lines = withPromoGift([watch, chain], end);
   assert.equal(lines.some((line) => line.productId === SALE_GIFT_ID), false);
   assert.equal(saleIsLive(end), false);
   assert.equal(saleIsLive(end - 1), true);
+  assert.equal(cartQualifiesForBracelet([{ id: "watch-1", price: 349.25, quantity: 2 }], end), false);
   assert.equal(payableTotal(withPromoGift([watch], duringSale)), 540);
 });
 

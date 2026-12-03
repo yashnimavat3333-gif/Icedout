@@ -57,19 +57,37 @@ export function saleGiftLine() {
   };
 }
 
+/** Paid catalogue units, ignoring gift rows and zero-priced lines. */
+export function paidPieceCount(items) {
+  return (Array.isArray(items) ? items : []).reduce((sum, item) => {
+    if (isPromoGiftId(item?.productId ?? item?.$id ?? item?.id)) return sum;
+    const quantity = Math.floor(Number(item?.quantity) || 0);
+    if (quantity <= 0) return sum;
+    if (item?.lineTotal != null) {
+      return Number(item.lineTotal) > 0 ? sum + quantity : sum;
+    }
+    const price = Number(item?.price ?? item?.unitPrice);
+    return price > 0 ? sum + quantity : sum;
+  }, 0);
+}
+
+export function cartQualifiesForBracelet(items, now = Date.now()) {
+  return saleIsLive(now) && paidPieceCount(items) >= 2;
+}
+
 /**
  * One complimentary earring pair when at least one priced catalogue line is in the order.
- * During the 48-hour sale, one clover bracelet is added the same way.
+ * During the 48-hour sale, one clover bracelet is added only when the order has 2 paid pieces.
  * Gift quantity and price are fixed here. Extra client gift rows are ignored.
  */
 export function withPromoGift(pricedLines, now = Date.now()) {
   const lines = (Array.isArray(pricedLines) ? pricedLines : []).filter(
     (line) => !isPromoGiftId(line?.productId)
   );
-  const qualifies = lines.some((line) => Number(line?.lineTotal) > 0);
-  if (!qualifies) return lines;
+  const paidPieces = paidPieceCount(lines);
+  if (paidPieces < 1) return lines;
   const gifts = [promoGiftLine()];
-  if (saleIsLive(now)) gifts.push(saleGiftLine());
+  if (cartQualifiesForBracelet(lines, now)) gifts.push(saleGiftLine());
   return [...lines, ...gifts];
 }
 

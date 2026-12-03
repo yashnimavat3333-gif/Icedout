@@ -3,9 +3,9 @@ import { useCart } from "../context/CartContext";
 import { Trash2 } from "react-feather";
 import { Link, useNavigate } from "react-router-dom";
 import { cartLinesForServer, getStoredCoupon } from "../lib/offerStorage";
-import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
+import { cartQualifiesForGift, paidPieceCount, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
 import { EarringPhoto } from "../components/PromoOffer";
-import { SaleGiftNote } from "../components/SaleOffer";
+import { BraceletCartOffer } from "../components/SaleOffer";
 import { GiftBox, Holly } from "../components/ChristmasGraphics";
 
 const CartPage = () => {
@@ -149,11 +149,7 @@ const CartPage = () => {
         </div>
       ) : null}
 
-      {cartQualifiesForGift(cart) ? (
-        <div className="mt-4">
-          <SaleGiftNote />
-        </div>
-      ) : null}
+      <BraceletCartOffer pieceCount={paidPieceCount(cart)} />
 
       <div className="mt-8 flex justify-between items-center border-t pt-4">
         <div>
