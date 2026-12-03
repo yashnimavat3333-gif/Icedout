@@ -5,8 +5,24 @@ export const PROMO_GIFT_NAME = "FREE PROMOTIONAL GIFT";
 
 export const PROMO_GIFT_DETAIL = "VVS Moissanite Earrings";
 
+export const SALE_GIFT_ID = "iceyout-sale-clover-bracelet";
+
+export const SALE_GIFT_NAME = "Surprise Van Cleef clover bracelet";
+
+export const SALE_GIFT_DETAIL = "Colour chosen for you";
+
+/** 48 hours from 3 December 2026, 7:13 PM India time. */
+export const SALE_ENDS_AT = "2026-12-05T13:43:00.000Z";
+
+export function saleIsLive(now = Date.now()) {
+  const end = Date.parse(SALE_ENDS_AT);
+  const time = now instanceof Date ? now.getTime() : typeof now === "string" ? Date.parse(now) : Number(now);
+  return Number.isFinite(time) && Number.isFinite(end) && time < end;
+}
+
 export function isPromoGiftId(id) {
-  return String(id || "").trim() === PROMO_GIFT_ID;
+  const value = String(id || "").trim();
+  return value === PROMO_GIFT_ID || value === SALE_GIFT_ID;
 }
 
 export function promoGiftLine() {
@@ -28,17 +44,33 @@ export function paidRequestLines(items) {
   return items.filter((line) => !isPromoGiftId(line?.productId));
 }
 
+export function saleGiftLine() {
+  return {
+    productId: SALE_GIFT_ID,
+    name: SALE_GIFT_NAME,
+    quantity: 1,
+    unitPrice: 0,
+    lineTotal: 0,
+    imageFileId: "",
+    promotionalGift: true,
+    giftDetail: SALE_GIFT_DETAIL,
+  };
+}
+
 /**
- * One complimentary pair when at least one priced catalogue line is in the order.
+ * One complimentary earring pair when at least one priced catalogue line is in the order.
+ * During the 48-hour sale, one clover bracelet is added the same way.
  * Gift quantity and price are fixed here. Extra client gift rows are ignored.
  */
-export function withPromoGift(pricedLines) {
+export function withPromoGift(pricedLines, now = Date.now()) {
   const lines = (Array.isArray(pricedLines) ? pricedLines : []).filter(
     (line) => !isPromoGiftId(line?.productId)
   );
   const qualifies = lines.some((line) => Number(line?.lineTotal) > 0);
   if (!qualifies) return lines;
-  return [...lines, promoGiftLine()];
+  const gifts = [promoGiftLine()];
+  if (saleIsLive(now)) gifts.push(saleGiftLine());
+  return [...lines, ...gifts];
 }
 
 export function payableTotal(lineItems) {

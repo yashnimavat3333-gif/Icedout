@@ -1,5 +1,6 @@
 import { Menu, Search, ShoppingBag, User, X, LogOut, ChevronDown } from "lucide-react";
 import { OrnamentGarland, Snowflake, Star } from "../ChristmasGraphics";
+import { SaleOfferBar } from "../SaleOffer";
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import authService from "../../appwrite/auth";
@@ -214,6 +215,7 @@ const Header = () => {
           CHRISTMAS GIFTING  /  FREE EARRINGS WITH EVERY ORDER  /  WORLDWIDE SHIPPING
         </div>
         <OrnamentGarland />
+        <SaleOfferBar />
         
      
         {/* Desktop Header */}

@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { cartLinesForServer, getStoredCoupon } from "../lib/offerStorage";
 import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
 import { EarringPhoto } from "../components/PromoOffer";
+import { SaleGiftNote } from "../components/SaleOffer";
 import { GiftBox, Holly } from "../components/ChristmasGraphics";
 
 const CartPage = () => {
@@ -145,6 +146,12 @@ const CartPage = () => {
             <p className="text-xs text-[#d9d0c3]">One complimentary pair for Christmas. Quantity and price cannot be changed.</p>
           </div>
           <p className="text-sm font-medium">$0.00</p>
+        </div>
+      ) : null}
+
+      {cartQualifiesForGift(cart) ? (
+        <div className="mt-4">
+          <SaleGiftNote />
         </div>
       ) : null}
 

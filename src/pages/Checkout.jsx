@@ -12,7 +12,8 @@ import { useCart } from "../context/CartContext";
 import CheckoutPayPalButtons from "../components/CheckoutPayPalButtons";
 import { Holly } from "../components/ChristmasGraphics";
 import { whatsAppHref } from "../components/WhatsAppFloatingButton";
-import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME } from "../../api/_lib/promoGift.js";
+import { cartQualifiesForGift, PROMO_GIFT_DETAIL, PROMO_GIFT_NAME, SALE_GIFT_NAME, saleIsLive } from "../../api/_lib/promoGift.js";
+import { SaleGiftNote } from "../components/SaleOffer";
 import { EarringPhoto } from "../components/PromoOffer";
 import { cartLinesForServer, getLeadId, getStoredCoupon, setStoredCoupon } from "../lib/offerStorage";
 
@@ -565,7 +566,7 @@ const CheckoutPage = () => {
       .map((it) => `${it.name || "Item"} x${it.quantity || 1} — $${(Number(it.price) || 0).toFixed(2)}`)
       .join("\n");
     const giftLine = cartQualifiesForGift(items)
-      ? `\n${PROMO_GIFT_NAME} x1 — $0.00 (${PROMO_GIFT_DETAIL})`
+      ? `\n${PROMO_GIFT_NAME} x1 — $0.00 (${PROMO_GIFT_DETAIL})${saleIsLive() ? `\n${SALE_GIFT_NAME} x1 — $0.00` : ""}`
       : "";
     const total = (finalAmountRef.current || finalAmount || 0).toFixed(2);
     const message =
@@ -615,7 +616,10 @@ const CheckoutPage = () => {
           size: it.selectedSize || null,
         })),
         ...(cartQualifiesForGift(items)
-          ? [{ name: PROMO_GIFT_NAME, quantity: 1, price: 0, size: PROMO_GIFT_DETAIL }]
+          ? [
+              { name: PROMO_GIFT_NAME, quantity: 1, price: 0, size: PROMO_GIFT_DETAIL },
+              ...(saleIsLive() ? [{ name: SALE_GIFT_NAME, quantity: 1, price: 0, size: "Colour chosen for you" }] : []),
+            ]
           : []),
       ],
     });
@@ -872,6 +876,11 @@ const CheckoutPage = () => {
                     </div>
                     <p className="text-sm">$0.00</p>
                   </div>
+                </div>
+              ) : null}
+              {cartQualifiesForGift(cartItems) ? (
+                <div className="mb-6">
+                  <SaleGiftNote />
                 </div>
               ) : null}
               <div className="border-t pt-4 space-y-2">

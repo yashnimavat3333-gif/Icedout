@@ -3,10 +3,14 @@ import assert from "node:assert/strict";
 import {
   PROMO_GIFT_ID,
   PROMO_GIFT_NAME,
+  SALE_ENDS_AT,
+  SALE_GIFT_ID,
   cartQualifiesForGift,
   paidRequestLines,
   payableTotal,
   promoGiftLine,
+  saleGiftLine,
+  saleIsLive,
   withPromoGift,
 } from "./promoGift.js";
 import { orderSnapshot } from "./iceyOrder.js";
@@ -16,6 +20,8 @@ import { buildCatalogLine } from "./computeCheckoutTotal.js";
 
 const watch = { productId: "watch-1", name: "Watch", quantity: 1, unitPrice: 540, lineTotal: 540 };
 const chain = { productId: "chain-1", name: "Chain", quantity: 2, unitPrice: 200, lineTotal: 400 };
+const afterSale = Date.parse("2026-12-06T00:00:00.000Z");
+const duringSale = Date.parse("2026-12-04T12:00:00.000Z");
 
 test("empty cart includes no gift", () => {
   assert.deepEqual(withPromoGift([]), []);
@@ -24,7 +30,7 @@ test("empty cart includes no gift", () => {
 });
 
 test("one eligible paid item adds exactly one free gift", () => {
-  const lines = withPromoGift([watch]);
+  const lines = withPromoGift([watch], afterSale);
   assert.equal(lines.length, 2);
   assert.equal(lines[1].productId, PROMO_GIFT_ID);
   assert.equal(lines[1].name, PROMO_GIFT_NAME);
@@ -35,7 +41,7 @@ test("one eligible paid item adds exactly one free gift", () => {
 });
 
 test("multiple eligible paid items still include only one free gift", () => {
-  const lines = withPromoGift([watch, chain, promoGiftLine(), { ...promoGiftLine(), quantity: 4, unitPrice: 25, lineTotal: 100 }]);
+  const lines = withPromoGift([watch, chain, promoGiftLine(), { ...promoGiftLine(), quantity: 4, unitPrice: 25, lineTotal: 100 }], afterSale);
   const gifts = lines.filter((line) => line.productId === PROMO_GIFT_ID);
   assert.equal(gifts.length, 1);
   assert.equal(gifts[0].quantity, 1);
@@ -53,6 +59,7 @@ test("removing all eligible products removes the gift", () => {
 test("a browser-supplied gift price or quantity cannot make the gift payable", () => {
   const requested = paidRequestLines([
     { productId: PROMO_GIFT_ID, quantity: 9, unitPrice: 0, price: 0 },
+    { productId: SALE_GIFT_ID, quantity: 4, unitPrice: 120, price: 120 },
     { productId: "watch-1", quantity: 1 },
   ]);
   assert.deepEqual(requested, [{ productId: "watch-1", quantity: 1 }]);
@@ -60,7 +67,7 @@ test("a browser-supplied gift price or quantity cannot make the gift payable", (
   forced.unitPrice = 80;
   forced.lineTotal = 80;
   forced.quantity = 3;
-  const lines = withPromoGift([watch, forced]);
+  const lines = withPromoGift([watch, forced], afterSale);
   assert.equal(lines.filter((line) => line.promotionalGift).length, 1);
   assert.equal(lines.at(-1).unitPrice, 0);
   assert.equal(lines.at(-1).quantity, 1);
@@ -68,15 +75,40 @@ test("a browser-supplied gift price or quantity cannot make the gift payable", (
 });
 
 test("PayPal payable total excludes the gift", () => {
-  const lines = withPromoGift([watch]);
+  const lines = withPromoGift([watch], afterSale);
   assert.equal(payableTotal(lines), watch.lineTotal);
   assert.notEqual(payableTotal(lines), watch.lineTotal + 1);
+});
+
+test("the 48-hour sale adds one clover bracelet at zero without changing the payable total", () => {
+  const forced = saleGiftLine();
+  forced.unitPrice = 90;
+  forced.lineTotal = 450;
+  forced.quantity = 5;
+  const lines = withPromoGift([watch, forced, saleGiftLine()], duringSale);
+  const bracelets = lines.filter((line) => line.productId === SALE_GIFT_ID);
+  assert.equal(bracelets.length, 1);
+  assert.equal(bracelets[0].name, "Surprise Van Cleef clover bracelet");
+  assert.equal(bracelets[0].quantity, 1);
+  assert.equal(bracelets[0].unitPrice, 0);
+  assert.equal(bracelets[0].lineTotal, 0);
+  assert.equal(lines.filter((line) => line.productId === PROMO_GIFT_ID).length, 1);
+  assert.equal(payableTotal(lines), 540);
+});
+
+test("the bracelet is not added once the 48-hour sale has ended", () => {
+  const end = Date.parse(SALE_ENDS_AT);
+  const lines = withPromoGift([watch], end);
+  assert.equal(lines.some((line) => line.productId === SALE_GIFT_ID), false);
+  assert.equal(saleIsLive(end), false);
+  assert.equal(saleIsLive(end - 1), true);
+  assert.equal(payableTotal(withPromoGift([watch], duringSale)), 540);
 });
 
 test("a repeated PayPal capture stays a duplicate when the order includes the gift", () => {
   const items = orderSnapshot({
     orderNumber: "ICEY-10050",
-    lineItems: withPromoGift([watch]),
+    lineItems: withPromoGift([watch], afterSale),
   });
   const saved = JSON.parse(items);
   assert.equal(saved.lines[1].name, PROMO_GIFT_NAME);
