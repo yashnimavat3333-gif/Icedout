@@ -22,7 +22,7 @@ import { buildCatalogLine } from "./computeCheckoutTotal.js";
 
 const watch = { productId: "watch-1", name: "Watch", quantity: 1, unitPrice: 540, lineTotal: 540 };
 const chain = { productId: "chain-1", name: "Chain", quantity: 2, unitPrice: 200, lineTotal: 400 };
-const afterSale = Date.parse("2026-12-06T00:00:00.000Z");
+const afterSale = Date.parse("2026-12-08T00:00:00.000Z");
 const duringSale = Date.parse("2026-12-04T12:00:00.000Z");
 
 test("empty cart includes no gift", () => {

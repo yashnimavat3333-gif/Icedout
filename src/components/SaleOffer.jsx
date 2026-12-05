@@ -116,7 +116,7 @@ export function SaleFeature() {
             Add any 2 pieces. The bracelet comes too.
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f3e6d4] sm:text-base">
-            For the next 48 hours, any 2 pieces include one Surprise Van Cleef clover bracelet. The colour is the surprise. It is added when the second piece is in the order, and it is not added to the price. The earrings still come with the first piece.
+            While this clock is running, any 2 pieces include one Surprise Van Cleef clover bracelet. The colour is the surprise. It is added when the second piece is in the order, and it is not added to the price. The earrings still come with the first piece.
           </p>
           <div className="mt-5">
             <SaleCountdown ms={ms} />
