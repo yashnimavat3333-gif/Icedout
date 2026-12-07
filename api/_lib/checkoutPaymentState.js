@@ -134,6 +134,7 @@ export function captureCustomerResult({
 
   const action = persistResult?.action;
   if (action === "updated" || action === "duplicate") {
+    const charged = Number(capture?.amount?.value);
     return {
       status: 200,
       body: {
@@ -142,6 +143,7 @@ export function captureCustomerResult({
         paymentCaptured: true,
         saved: true,
         code: action,
+        ...(Number.isFinite(charged) && charged > 0 ? { amount: charged, currency: "USD" } : {}),
       },
     };
   }

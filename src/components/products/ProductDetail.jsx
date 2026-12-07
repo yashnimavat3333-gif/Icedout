@@ -21,6 +21,7 @@ import ProductReviews from "../Review";
 import { GiftIncludedNote } from "../PromoOffer";
 import { SaleGiftNote } from "../SaleOffer";
 import LiveVideoCall from "../LiveVideoCall";
+import { trackAddToCart, trackViewItem } from "../../lib/analytics";
 
 const UPLOADED_FALLBACK = "/mnt/data/6accbf97-f6dc-4ccc-bb6f-222bb1cd9d8c.png"; // local uploaded image fallback
 
@@ -466,12 +467,20 @@ export default function ProductDetail() {
         
         // Track Meta Pixel ViewContent event when product loads
         try {
-          if (typeof window.trackMetaPixelViewContent === 'function' && fullDoc) {
+          if (fullDoc) {
             const productPrice = Number(fullDoc.price) || 0;
             const productId = fullDoc.$id || fullDoc.id || id;
             const productName = fullDoc.name || '';
             const productCategory = fullDoc.categories || fullDoc.category || '';
-            window.trackMetaPixelViewContent(productId, productName, productPrice, 'USD', productCategory);
+            if (typeof window.trackMetaPixelViewContent === 'function') {
+              window.trackMetaPixelViewContent(productId, productName, productPrice, 'USD', productCategory);
+            }
+            trackViewItem({
+              id: productId,
+              name: productName,
+              price: productPrice,
+              category: productCategory,
+            });
           }
         } catch (e) {
           // Silently fail - do not break product page
@@ -1085,6 +1094,13 @@ export default function ProductDetail() {
                   const productPrice = pricing?.price || product.price || 0;
                   const productCategory = product.categories || product.category || '';
                   window.trackMetaPixelAddToCart(productId, productName, productPrice, 'USD', 1, productCategory);
+                  trackAddToCart({
+                    id: productId,
+                    name: productName,
+                    price: Number(productPrice) || 0,
+                    quantity: 1,
+                    category: productCategory,
+                  });
                 }
               } catch (e) {
                 console.warn('Meta Pixel AddToCart tracking failed:', e);

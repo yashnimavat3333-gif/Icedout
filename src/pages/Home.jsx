@@ -2,12 +2,12 @@ import React, { lazy, Suspense } from "react";
 import ImageCarousel from "../components/ImageCarousel";
 import PromoOffer from "../components/PromoOffer";
 import ChristmasGifts from "../components/ChristmasGifts";
+import ShopByCategory from "../components/ShopByCategory";
 import { SaleFeature } from "../components/SaleOffer";
 import LiveVideoCall from "../components/LiveVideoCall";
 
 // Lazy load components below the fold for better initial load performance
 const TrustedReviews = lazy(() => import("../components/TrustedReviews"));
-const ShopByCategory = lazy(() => import("../components/ShopByCategory"));
 const CustomerTrust = lazy(() => import("../components/CustomerTrust"));
 
 // Loading placeholder component
@@ -23,8 +23,8 @@ const SectionLoader = () => (
 function Home() {
   return (
     <div className="w-full min-h-screen bg-white">
+      <ShopByCategory compact />
       <PromoOffer />
-      {/* Hero Image - Load immediately (above fold) */}
       <ImageCarousel />
 
       {/* Static trust strip - CLS Fix: Reserve fixed height */}
@@ -63,11 +63,6 @@ function Home() {
 
       <SaleFeature />
       <ChristmasGifts />
-
-      {/* ICEDOUT Collections - Lazy load (above reviews) */}
-      <Suspense fallback={<SectionLoader />}>
-        <ShopByCategory />
-      </Suspense>
 
       <Suspense fallback={<SectionLoader />}>
         <CustomerTrust />

@@ -11,7 +11,7 @@ import {
   recoveryEligibility,
   storedMoney,
 } from "./paypalCapture.js";
-import { orderSnapshot, persistVerifiedCapture, shouldPreservePaidOrder } from "./iceyOrder.js";
+import { compactTrafficSource, isUnknownTrafficAttribute, orderSnapshot, persistVerifiedCapture, shouldPreservePaidOrder } from "./iceyOrder.js";
 import {
   ORDER_NOT_STORED,
   captureCustomerResult,
@@ -545,6 +545,12 @@ test("a failed pending save does not open PayPal, and a confirmed capture is not
   assert.equal(saved.body.ok, true);
   assert.equal(saved.body.saved, true);
   assert.equal(saved.body.captureId, "CAP1");
+  assert.equal(saved.body.amount, 595.57);
+  assert.equal(saved.body.currency, "USD");
+  assert.equal(compactTrafficSource("facebook|facebook-app|fbclid:IwAR123"), "facebook|facebook-app|fbclid:IwAR123");
+  assert.equal(compactTrafficSource(""), "");
+  assert.equal(isUnknownTrafficAttribute(new Error('Invalid document structure: Unknown attribute: "trafficSource"')), true);
+  assert.equal(isUnknownTrafficAttribute(new Error("Order storage is not configured")), false);
 
   const again = captureCustomerResult({
     paypalOrder: paid,
@@ -562,6 +568,7 @@ test("a failed pending save does not open PayPal, and a confirmed capture is not
   assert.equal(wrongAmount.body.ok, false);
   assert.equal(wrongAmount.body.saved, false);
   assert.equal(wrongAmount.body.code, "payment-not-matched");
+  assert.equal(wrongAmount.body.amount, undefined);
 
   const wrongReference = captureCustomerResult({
     paypalOrder: paid,
@@ -603,9 +610,11 @@ test("a failed pending save does not open PayPal, and a confirmed capture is not
     orderNumber: "ICEY-10050",
     imageFileId: IMAGE_ID,
     customerEmail: "customer@example.com",
+    trafficSource: "facebook|facebook-app|fbclid:IwAR123",
     lineItems: [{ productId: "p1", name: "Watch", quantity: 1, variationName: "Gold", unitPrice: 595.57, lineTotal: 595.57, imageFileId: IMAGE_ID }],
   }));
   assert.equal(snapshot.customerEmail, "customer@example.com");
+  assert.equal(snapshot.src, "facebook|facebook-app|fbclid:IwAR123");
   assert.equal(snapshot.lines[0].variationName, "Gold");
   const withoutEmail = JSON.parse(orderSnapshot({
     orderNumber: "ICEY-10050",

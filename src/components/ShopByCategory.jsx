@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import productService from "../appwrite/config"; // Adjust if your path is different
 import { Holly, Star } from "./ChristmasGraphics";
 
-const ShopByCategory = () => {
+const ShopByCategory = ({ compact = false }) => {
   const scrollRef = useRef(null);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -122,28 +122,42 @@ const ShopByCategory = () => {
     );
   }
 
+  const cardRatio = compact ? "16/10" : "4/5";
+  const cardMinHeight = compact ? "220px" : "400px";
+
   return (
-    <section className="px-4 py-16 bg-white relative overflow-hidden">
+    <section className={`${compact ? "px-4 pb-8 pt-3" : "px-4 py-16"} bg-white relative overflow-hidden`}>
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
-          <div className="mb-6 md:mb-0">
-            <div className="flex items-center mb-4">
-              <div
-                className="w-3 h-8 mr-3 rounded-full"
-                style={{ background: brandColors.gradient }}
-              ></div>
-              <h2
-                className="text-sm font-medium uppercase tracking-wider"
-                style={{ color: brandColors.accent }}
-              >
-                ICEDOUT COLLECTIONS
-              </h2>
+        <div className={`flex flex-col md:flex-row justify-between items-start md:items-end ${compact ? "mb-3" : "mb-12"}`}>
+          <div className={compact ? "mb-1" : "mb-6 md:mb-0"}>
+            {!compact && (
+              <div className="flex items-center mb-4">
+                <div
+                  className="w-3 h-8 mr-3 rounded-full"
+                  style={{ background: brandColors.gradient }}
+                ></div>
+                <h2
+                  className="text-sm font-medium uppercase tracking-wider"
+                  style={{ color: brandColors.accent }}
+                >
+                  ICEDOUT COLLECTIONS
+                </h2>
+              </div>
+            )}
+            <div className={compact ? "flex items-center justify-between gap-3" : ""}>
+              <h3 className={`${compact ? "text-2xl" : "text-4xl md:text-5xl"} font-light text-gray-900 leading-tight`}>
+                {compact ? "Shop the collection" : <>Discover Our <br className="hidden md:block" /> Categories</>}
+              </h3>
+              {compact && (
+                <Link
+                  to="/shop"
+                  className="shrink-0 rounded-full bg-black px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Shop watches
+                </Link>
+              )}
             </div>
-            <h3 className="text-4xl md:text-5xl font-light text-gray-900 leading-tight">
-              Discover Our <br className="hidden md:block" />
-              Categories
-            </h3>
-            <p className="mt-3 flex items-center gap-2 text-sm text-[#0c2418]">
+            <p className={`${compact ? "mt-1" : "mt-3"} flex items-center gap-2 text-sm text-[#0c2418]`}>
               <Holly className="h-6 w-6" />
               Watches, chains, and bracelets, ready to give.
               <Star className="xmas-twinkle h-3.5 w-3.5" />
@@ -206,17 +220,17 @@ const ShopByCategory = () => {
                     <div 
                       className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100" 
                       style={{ 
-                        aspectRatio: '4/5',
+                        aspectRatio: cardRatio,
                         width: '100%',
                         position: 'relative',
-                        minHeight: '400px'
+                        minHeight: cardMinHeight
                       }}
                     >
                       {/* CLS Fix: Placeholder to reserve space */}
                       <div 
                         className="absolute inset-0 bg-gray-200"
                         style={{
-                          aspectRatio: '4/5',
+                          aspectRatio: cardRatio,
                           width: '100%',
                           height: '100%',
                           zIndex: 1
@@ -233,7 +247,7 @@ const ShopByCategory = () => {
                         fetchPriority={cat.$id === categories[0]?.$id ? "high" : "auto"}
                         decoding={cat.$id === categories[0]?.$id ? "sync" : "async"}
                         style={{ 
-                          aspectRatio: '4/5',
+                          aspectRatio: cardRatio,
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
@@ -284,17 +298,17 @@ const ShopByCategory = () => {
                     <div 
                       className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100" 
                       style={{ 
-                        aspectRatio: '4/5',
+                        aspectRatio: cardRatio,
                         width: '100%',
                         position: 'relative',
-                        minHeight: '400px'
+                        minHeight: cardMinHeight
                       }}
                     >
                       {/* CLS Fix: Placeholder to reserve space */}
                       <div 
                         className="absolute inset-0 bg-gray-200"
                         style={{
-                          aspectRatio: '4/5',
+                          aspectRatio: cardRatio,
                           width: '100%',
                           height: '100%',
                           zIndex: 1
@@ -312,7 +326,7 @@ const ShopByCategory = () => {
                           fetchPriority={cat.$id === categories[0]?.$id ? "high" : "auto"}
                           decoding={cat.$id === categories[0]?.$id ? "sync" : "async"}
                           style={{ 
-                            aspectRatio: '4/5',
+                            aspectRatio: cardRatio,
                             width: '100%',
                             height: '100%',
                             objectFit: 'cover',

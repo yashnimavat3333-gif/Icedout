@@ -53,6 +53,7 @@ function readOrderMeta(order) {
       lines: Array.isArray(parsed.lines) ? parsed.lines : [],
       followUp: typeof parsed.followUp === "string" ? parsed.followUp : "",
       customerEmail: typeof parsed.customerEmail === "string" ? parsed.customerEmail : "",
+      source: typeof parsed.src === "string" ? parsed.src : "",
     };
   }
   return {
@@ -61,6 +62,7 @@ function readOrderMeta(order) {
     lines: Array.isArray(parsed) ? parsed : [],
     followUp: "",
     customerEmail: "",
+    source: "",
   };
 }
 
@@ -401,6 +403,7 @@ export default function AdminOrders() {
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Currency</th>
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Status</th>
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Payment</th>
+                    <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Source</th>
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">PayPal Status</th>
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Name</th>
                     <th className="sticky top-0 bg-gray-800/95 backdrop-blur-sm px-4 py-3 text-left font-medium">Phone</th>
@@ -463,6 +466,12 @@ export default function AdminOrders() {
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
                         {order.payment_method || "paypal"}
+                      </td>
+                      <td
+                        className="px-4 py-3 text-xs text-gray-300 max-w-[160px] truncate"
+                        title={order.trafficSource || meta.source || ""}
+                      >
+                        {((order.trafficSource || meta.source || "").split("|")[0]) || "—"}
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
                         <div>{order.paypal_status || "—"}</div>

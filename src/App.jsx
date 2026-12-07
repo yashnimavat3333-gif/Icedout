@@ -8,6 +8,8 @@ import { Outlet } from "react-router-dom";
 import WhatsAppFloatingButton from "./components/WhatsAppFloatingButton.jsx";
 import DiscountOfferPopup from "./components/DiscountOfferPopup.jsx";
 import { ChristmasStyles, HolidayBanner, Snowfall } from "./components/ChristmasGraphics.jsx";
+import AnalyticsListener from "./components/AnalyticsListener.jsx";
+import ExternalBrowserPrompt from "./components/ExternalBrowserPrompt.jsx";
 // ReactLenis disabled to prevent performance issues and periodic freezes
 
 function App() {
@@ -70,6 +72,8 @@ function App() {
       <Snowfall />
       <Header />
       <main className="bg-white min-h-screen">
+        <AnalyticsListener />
+        <ExternalBrowserPrompt />
         <HolidayBanner />
         <Outlet />
       </main>

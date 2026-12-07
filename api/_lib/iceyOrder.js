@@ -41,7 +41,18 @@ export async function nextIceyNumber() {
   return { sequence, orderNumber: `ICEY-${sequence}` };
 }
 
-export function orderSnapshot({ orderNumber, imageFileId, lineItems, customerEmail }) {
+export function compactTrafficSource(raw) {
+  const text = String(raw || "").replace(/[\r\n\t]+/g, " ").trim();
+  if (!text) return "";
+  return text.replace(/[^A-Za-z0-9.|:_@+-]/g, "").slice(0, 480);
+}
+
+export function isUnknownTrafficAttribute(err) {
+  const msg = String(err?.message || err || "");
+  return /trafficSource/i.test(msg) && /unknown attribute|not found|invalid document/i.test(msg);
+}
+
+export function orderSnapshot({ orderNumber, imageFileId, lineItems, customerEmail, trafficSource }) {
   const payload = {
     orderNumber,
     imageFileId: imageFileId || "",
@@ -63,7 +74,14 @@ export function orderSnapshot({ orderNumber, imageFileId, lineItems, customerEma
   const email = String(customerEmail || "").trim();
   if (email && email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     payload.customerEmail = email;
-    if (JSON.stringify(payload).length <= 999) return JSON.stringify(payload);
+  }
+  const source = compactTrafficSource(trafficSource);
+  if (source) {
+    payload.src = source;
+    if (JSON.stringify(payload).length > 999) payload.src = source.slice(0, 160);
+    if (JSON.stringify(payload).length > 999) delete payload.src;
+  }
+  if (payload.customerEmail && JSON.stringify(payload).length > 999) {
     delete payload.customerEmail;
   }
   return JSON.stringify(payload);
@@ -84,8 +102,9 @@ function orderFields({
   paypalOrderId,
   paypalCaptureId,
   paidAt,
+  trafficSource,
 }) {
-  return {
+  const fields = {
     orderId: sequence,
     orderDate: paidAt || new Date().toISOString(),
     billingAddress: shippingAddress || customerName || "PayPal checkout",
@@ -100,8 +119,30 @@ function orderFields({
     paypal_order_id: paypalOrderId || "",
     paypal_capture_id: paypalCaptureId || "",
     customerId: sequence,
-    items: orderSnapshot({ orderNumber, imageFileId, lineItems, customerEmail }),
+    items: orderSnapshot({ orderNumber, imageFileId, lineItems, customerEmail, trafficSource }),
   };
+  const source = compactTrafficSource(trafficSource);
+  if (source) fields.trafficSource = source;
+  return fields;
+}
+
+async function putOrder(databases, databaseId, collectionId, existing, data) {
+  try {
+    if (existing) {
+      await databases.updateDocument(databaseId, collectionId, existing.$id, data);
+      return existing;
+    }
+    return await databases.createDocument(databaseId, collectionId, ID.unique(), data);
+  } catch (err) {
+    if (!data.trafficSource || !isUnknownTrafficAttribute(err)) throw err;
+    const rest = { ...data };
+    delete rest.trafficSource;
+    if (existing) {
+      await databases.updateDocument(databaseId, collectionId, existing.$id, rest);
+      return existing;
+    }
+    return databases.createDocument(databaseId, collectionId, ID.unique(), rest);
+  }
 }
 
 async function findOwnOrder(databases, databaseId, collectionId, sequence, orderNumber) {
@@ -170,10 +211,8 @@ export async function saveIceyOrder(input) {
   if (existing) {
     if (Number(existing.orderId) > 1000000) return existing;
     if (shouldPreservePaidOrder(existing)) return existing;
-    await databases.updateDocument(databaseId, collectionId, existing.$id, data);
-    return existing;
   }
-  return databases.createDocument(databaseId, collectionId, ID.unique(), data);
+  return putOrder(databases, databaseId, collectionId, existing, data);
 }
 
 async function findByPayPalField(databases, databaseId, collectionId, field, value, facts) {

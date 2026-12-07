@@ -359,40 +359,11 @@ const router = createBrowserRouter([
   },
 ]);
 
-// Load analytics in a non-blocking way after first interaction (mobile-safe)
-if (typeof window !== "undefined" && typeof document !== "undefined") {
+if (typeof window !== "undefined") {
   try {
-    let analyticsLoaded = false;
-
-    const loadAnalyticsOnce = () => {
-      if (analyticsLoaded) return;
-      analyticsLoaded = true;
-      try {
-        loadGtag();
-      } catch (error) {
-        // Only log in development
-        if (import.meta.env.DEV) {
-          console.warn("Failed to load analytics:", error);
-        }
-      }
-    };
-
-    // Defer until first interaction or 5s timeout
-    ["click", "touchstart", "scroll", "keydown"].forEach((evt) => {
-      document.addEventListener(evt, loadAnalyticsOnce, {
-        passive: true,
-        once: true,
-      });
-    });
-
-    setTimeout(() => {
-      loadAnalyticsOnce();
-    }, 5000);
-  } catch (e) {
-    // Only log in development
-    if (import.meta.env.DEV) {
-      console.warn("Analytics init skipped:", e);
-    }
+    loadGtag();
+  } catch {
+    // Page views still send once the tag in index.html is ready.
   }
 }
 

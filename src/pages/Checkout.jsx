@@ -16,6 +16,8 @@ import { cartQualifiesForBracelet, cartQualifiesForGift, paidPieceCount, PROMO_G
 import { BraceletCartOffer } from "../components/SaleOffer";
 import { EarringPhoto } from "../components/PromoOffer";
 import { cartLinesForServer, getLeadId, getStoredCoupon, setStoredCoupon } from "../lib/offerStorage";
+import { trackBeginCheckout, trackPurchase } from "../lib/analytics";
+import { detectInAppBrowser, readVisitSource, trafficSourceForOrder } from "../lib/visitSource";
 
 const RECOVERY_TOKEN_KEY = "iceyout_checkout_recovery_token";
 
@@ -229,6 +231,7 @@ const CheckoutPage = () => {
   const [userOrders, setUserOrders] = useState([]);
 
   const [applePayError, setApplePayError] = useState("");
+  const [whatsAppError, setWhatsAppError] = useState("");
   const [paypalError, setPaypalError] = useState("");
   const [paypalNotice, setPaypalNotice] = useState("");
   const [heldPayment, setHeldPayment] = useState(null);
@@ -267,27 +270,34 @@ const CheckoutPage = () => {
 
   const checkoutTrackedRef = useRef(false);
   useEffect(() => {
-    if (cartItems.length > 0 && !checkoutTrackedRef.current) {
-      checkoutTrackedRef.current = true;
-      try {
-        if (typeof window.trackMetaPixelInitiateCheckout === "function") {
-          const totalValue = subtotalAmount || 0;
-          const productIds = cartItems
-            .map((item) => item.$id || item.id || "")
-            .filter(Boolean);
-          window.trackMetaPixelInitiateCheckout(
-            totalValue,
-            "USD",
-            cartItems.length,
-            productIds
-          );
-        }
-      } catch (e) {
-        console.warn("Meta Pixel InitiateCheckout tracking failed:", e);
+    if (checkoutTrackedRef.current) return;
+    if (!cartItems.length || !(subtotalAmount > 0)) return;
+    checkoutTrackedRef.current = true;
+    const productIds = cartItems
+      .map((item) => item.$id || item.id || "")
+      .filter(Boolean);
+    try {
+      if (typeof window.trackMetaPixelInitiateCheckout === "function") {
+        window.trackMetaPixelInitiateCheckout(
+          subtotalAmount,
+          "USD",
+          cartItems.length,
+          productIds
+        );
       }
+    } catch (e) {
+      console.warn("Meta Pixel InitiateCheckout tracking failed:", e);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    trackBeginCheckout({
+      value: subtotalAmount,
+      items: cartItems.map((item) => ({
+        id: item.$id || item.id || item.name,
+        name: item.name || "Item",
+        price: Number(item.price) || 0,
+        quantity: item.quantity || 1,
+      })),
+    });
+  }, [cartItems, subtotalAmount]);
 
   useEffect(() => {
     const state = location.state || {};
@@ -552,14 +562,14 @@ const CheckoutPage = () => {
     return null;
   };
 
-  const handleApplePayWhatsApp = () => {
+  const openOrderOnWhatsApp = (intro, setError) => {
     const shippingErr = validateShippingFields();
     if (shippingErr) {
-      setApplePayError(shippingErr);
+      setError(shippingErr);
       return;
     }
 
-    setApplePayError("");
+    setError("");
     const fd = formDataRef.current || formData;
     const items = cartItemsRef.current || cartItems;
     const productLines = items
@@ -570,7 +580,7 @@ const CheckoutPage = () => {
       : "";
     const total = (finalAmountRef.current || finalAmount || 0).toFixed(2);
     const message =
-      `Hi, I want to pay with Apple Pay.\n\n` +
+      `${intro}\n\n` +
       `Name: ${fd.fullName}\n` +
       `Email: ${fd.email}\n` +
       `Phone: ${fd.phone}\n` +
@@ -579,6 +589,17 @@ const CheckoutPage = () => {
       `Total: $${total}`;
 
     window.open(whatsAppHref(message), "_blank", "noopener,noreferrer");
+  };
+
+  const handleApplePayWhatsApp = () => {
+    openOrderOnWhatsApp("Hi, I want to pay with Apple Pay.", setApplePayError);
+  };
+
+  const handleFinishOnWhatsApp = () => {
+    openOrderOnWhatsApp(
+      "Hi Iceyout, I want to finish this order on WhatsApp. PayPal did not open and I was not charged.",
+      setWhatsAppError
+    );
   };
 
   const buildPayPalCartPayload = () => {
@@ -597,14 +618,55 @@ const CheckoutPage = () => {
       customerPhone: fd.phone || "",
       customerEmail: fd.email || "",
       shippingAddress: [fd.address, fd.city, fd.zipCode, fd.country].filter(Boolean).join(", "),
+      trafficSource: trafficSourceForOrder(readVisitSource()),
     };
   };
 
-  const handlePayPalPaid = async ({ orderID, captureId, orderNumber }) => {
+  const reportConfirmedPurchase = ({ orderNumber, captureId, orderID, amount, items }) => {
+    const value = Number(amount);
+    const id = String(orderNumber || captureId || orderID || "");
+    if (!id || !Number.isFinite(value) || value <= 0) return;
+    const key = `iceyout_purchase_${id}`;
+    try {
+      if (sessionStorage.getItem(key) === "1") return;
+    } catch {
+      // A missing session still sends the confirmed purchase once.
+    }
+    const paid = (items || []).filter((it) => Number(it.price) > 0);
+    try {
+      if (typeof window.trackMetaPixelPurchase === "function") {
+        window.trackMetaPixelPurchase(
+          value,
+          "USD",
+          paid.map((it) => it.$id || it.id || it.name || "item"),
+          paid.map((it) => it.name || "Item"),
+          paid.map((it) => it.quantity || 1),
+          id
+        );
+      }
+      trackPurchase({
+        id,
+        value,
+        currency: "USD",
+        items: paid.map((it) => ({
+          id: it.$id || it.id || it.name,
+          name: it.name || "Item",
+          price: Number(it.price) || 0,
+          quantity: it.quantity || 1,
+        })),
+      });
+      try { sessionStorage.setItem(key, "1"); } catch { /* already sent */ }
+    } catch {
+      // A tracking failure must not change the paid order.
+    }
+  };
+
+  const handlePayPalPaid = async ({ orderID, captureId, orderNumber, amount }) => {
     const fd = formDataRef.current || formData;
     const items = cartItemsRef.current || cartItems;
     const shippingAddress = `${fd.fullName}, ${fd.address}, ${fd.city}, ${fd.zipCode}, ${fd.country} — ${fd.email} — ${fd.phone}`;
 
+    reportConfirmedPurchase({ orderNumber, captureId, orderID, amount, items });
     setCompletedOrder({
       orderId: orderNumber || captureId || orderID,
       shippingAddress,
@@ -1201,6 +1263,7 @@ const CheckoutPage = () => {
                                   orderID: heldPayment.orderID,
                                   captureId: body.captureId,
                                   orderNumber: body.orderNumber || heldPayment.orderNumber,
+                                  amount: body.amount,
                                 });
                                 return;
                               }
@@ -1235,6 +1298,25 @@ const CheckoutPage = () => {
                       </div>
                     </div>
                   )}
+
+                  <div className="mt-6 rounded-lg border border-[#c6a15b] bg-black p-4 text-white">
+                    <p className="text-base font-semibold">PayPal not opening?</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#f6ead0]">
+                      {detectInAppBrowser().isInApp
+                        ? "You are inside Facebook or Instagram. Tap ··· and choose Open in browser, or finish this same order on WhatsApp. You have not been charged."
+                        : "Finish this same order on WhatsApp. You have not been charged."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleFinishOnWhatsApp}
+                      className="mt-3 w-full rounded-xl bg-[#c6a15b] px-5 py-3.5 text-base font-semibold text-black"
+                    >
+                      Finish this order on WhatsApp
+                    </button>
+                    {whatsAppError && (
+                      <p className="mt-3 text-sm text-red-300 text-center">{whatsAppError}</p>
+                    )}
+                  </div>
 
                   <div className="mt-6 pt-6 border-t border-gray-200">
                     <div className="flex items-center gap-3 mb-3">

@@ -115,6 +115,8 @@ export default function CheckoutPayPalButtons({
                   orderID: data.orderID,
                   captureId: body.captureId,
                   orderNumber: body.orderNumber || pendingRef.current || "",
+                  amount: body.amount,
+                  currency: body.currency || "USD",
                 });
                 return;
               }

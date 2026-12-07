@@ -420,7 +420,7 @@
       };
       
       // Purchase: Track completed purchase (enhanced with product data)
-      window.trackMetaPixelPurchase = function(value, currency, contentIds, contentNames, quantities) {
+      window.trackMetaPixelPurchase = function(value, currency, contentIds, contentNames, quantities, eventId) {
         try {
           ensureFbq();
           var params = {
@@ -439,7 +439,7 @@
               };
             });
           }
-          window.fbq('track', 'Purchase', params);
+          window.fbq('track', 'Purchase', params, eventId ? { eventID: String(eventId) } : undefined);
         } catch (e) {
           if (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
             console.warn('Meta Pixel Purchase tracking failed:', e);
@@ -472,7 +472,7 @@
                 }
                 window.gtag = gtag;
                 gtag('js', new Date());
-                gtag('config', 'G-X03NVF8TXL', { send_page_view: false });
+                gtag('config', 'G-X03NVF8TXL', { send_page_view: false, currency: 'USD' });
               }
             } catch (e) {
               // Silently fail
@@ -487,24 +487,7 @@
         }
       }
       
-      // Load after first interaction or 5 seconds
-      var analyticsLoaded = false;
-      var loadAnalyticsOnce = function() {
-        if (!analyticsLoaded) {
-          analyticsLoaded = true;
-          loadAnalytics();
-        }
-      };
-      
-      ['click', 'touchstart', 'scroll'].forEach(function(evt) {
-        document.addEventListener(evt, loadAnalyticsOnce, { passive: true, once: true });
-      });
-      
-      setTimeout(function() {
-        if (!analyticsLoaded) {
-          loadAnalyticsOnce();
-        }
-      }, 5000);
+      loadAnalytics();
     }
   </script>
 

@@ -44,14 +44,10 @@ const ImageCarousel = () => {
       <div 
         className="relative w-full hero-container-mobile lg:hero-container-desktop"
         style={{ 
-          // Mobile: Use viewport height but reserve space immediately
-          minHeight: '100svh',
-          height: '100svh',
-          // Explicit aspect ratio prevents CLS during image load
-          aspectRatio: '16/9',
-          // Fallback background color (not black) if image fails to load
+          minHeight: '220px',
+          height: '42vh',
+          maxHeight: '420px',
           backgroundColor: '#2a2a2a',
-          // Reserve space immediately - prevents layout shift
           position: 'relative',
           overflow: 'hidden'
         }}
@@ -60,8 +56,7 @@ const ImageCarousel = () => {
         <div 
           className="hidden lg:block absolute inset-0 pointer-events-none" 
           style={{ 
-            height: '700px', 
-            aspectRatio: '16/9',
+            height: '420px',
             // Reserve space to prevent CLS
             visibility: 'hidden'
           }} 

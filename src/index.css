@@ -37,9 +37,9 @@
 /* Desktop hero height fix (for Facebook browser compatibility) */
 @media (min-width: 1024px) {
   .hero-container-desktop {
-    min-height: 700px !important;
-    height: 700px !important;
-    aspect-ratio: 16/9;
+    min-height: 420px !important;
+    height: 420px !important;
+    max-height: 420px !important;
     background-color: #2a2a2a; /* Fallback if image fails */
   }
 }
@@ -57,8 +57,9 @@
 @supports (-webkit-touch-callout: none) {
   /* iOS/Meta browser specific - prevent viewport shifts */
   .hero-container-mobile {
-    min-height: 100vh; /* Fallback for Meta browser */
-    height: 100vh;
+    min-height: 220px;
+    height: 42vh;
+    max-height: 360px;
   }
   
   /* Prevent Meta browser injected elements from causing CLS */

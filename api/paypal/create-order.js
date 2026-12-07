@@ -1,6 +1,6 @@
 import { computeCheckoutTotal } from "../_lib/computeCheckoutTotal.js";
 import { createPayPalOrder } from "../_lib/paypalServer.js";
-import { nextIceyNumber, saveIceyOrder, logOrderRecovery } from "../_lib/iceyOrder.js";
+import { compactTrafficSource, nextIceyNumber, saveIceyOrder, logOrderRecovery } from "../_lib/iceyOrder.js";
 import { ORDER_NOT_STORED, savePendingWithRetry } from "../_lib/checkoutPaymentState.js";
 
 function customerFrom(body) {
@@ -51,6 +51,7 @@ export default async function handler(req, res) {
         paypalStatus: "CREATED",
         paypalOrderId: "",
         paypalCaptureId: "",
+        trafficSource: compactTrafficSource(body.trafficSource),
       };
       const saved = await savePendingWithRetry(() => saveIceyOrder(pendingOrder));
       if (!saved.ok) {
@@ -88,6 +89,7 @@ export default async function handler(req, res) {
         paypalStatus: "CREATED",
         paypalOrderId: order.id,
         paypalCaptureId: "",
+        trafficSource: compactTrafficSource(body.trafficSource),
       });
     } catch (err) {
       logOrderRecovery("pending-paypal-id", {
