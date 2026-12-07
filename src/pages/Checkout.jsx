@@ -17,7 +17,7 @@ import { BraceletCartOffer } from "../components/SaleOffer";
 import { EarringPhoto } from "../components/PromoOffer";
 import { cartLinesForServer, getLeadId, getStoredCoupon, setStoredCoupon } from "../lib/offerStorage";
 import { trackBeginCheckout, trackPurchase } from "../lib/analytics";
-import { detectInAppBrowser, readVisitSource, trafficSourceForOrder } from "../lib/visitSource";
+import { readVisitSource, trafficSourceForOrder } from "../lib/visitSource";
 
 const RECOVERY_TOKEN_KEY = "iceyout_checkout_recovery_token";
 
@@ -231,7 +231,6 @@ const CheckoutPage = () => {
   const [userOrders, setUserOrders] = useState([]);
 
   const [applePayError, setApplePayError] = useState("");
-  const [whatsAppError, setWhatsAppError] = useState("");
   const [paypalError, setPaypalError] = useState("");
   const [paypalNotice, setPaypalNotice] = useState("");
   const [heldPayment, setHeldPayment] = useState(null);
@@ -593,13 +592,6 @@ const CheckoutPage = () => {
 
   const handleApplePayWhatsApp = () => {
     openOrderOnWhatsApp("Hi, I want to pay with Apple Pay.", setApplePayError);
-  };
-
-  const handleFinishOnWhatsApp = () => {
-    openOrderOnWhatsApp(
-      "Hi Iceyout, I want to finish this order on WhatsApp. PayPal did not open and I was not charged.",
-      setWhatsAppError
-    );
   };
 
   const buildPayPalCartPayload = () => {
@@ -1298,25 +1290,6 @@ const CheckoutPage = () => {
                       </div>
                     </div>
                   )}
-
-                  <div className="mt-6 rounded-lg border border-[#c6a15b] bg-black p-4 text-white">
-                    <p className="text-base font-semibold">PayPal not opening?</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[#f6ead0]">
-                      {detectInAppBrowser().isInApp
-                        ? "You are inside Facebook or Instagram. Tap ··· and choose Open in browser, or finish this same order on WhatsApp. You have not been charged."
-                        : "Finish this same order on WhatsApp. You have not been charged."}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleFinishOnWhatsApp}
-                      className="mt-3 w-full rounded-xl bg-[#c6a15b] px-5 py-3.5 text-base font-semibold text-black"
-                    >
-                      Finish this order on WhatsApp
-                    </button>
-                    {whatsAppError && (
-                      <p className="mt-3 text-sm text-red-300 text-center">{whatsAppError}</p>
-                    )}
-                  </div>
 
                   <div className="mt-6 pt-6 border-t border-gray-200">
                     <div className="flex items-center gap-3 mb-3">
