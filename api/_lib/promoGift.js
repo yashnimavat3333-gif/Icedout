@@ -11,8 +11,8 @@ export const SALE_GIFT_NAME = "Surprise Van Cleef clover bracelet";
 
 export const SALE_GIFT_DETAIL = "Colour chosen for you";
 
-/** Extended by 2 days. Ends 7 December 2026, 7:13 PM India time. */
-export const SALE_ENDS_AT = "2026-12-07T13:43:00.000Z";
+/** Extended by 2 days. Ends 9 December 2026, 7:13 PM India time. */
+export const SALE_ENDS_AT = "2026-12-09T13:43:00.000Z";
 
 export function saleIsLive(now = Date.now()) {
   const end = Date.parse(SALE_ENDS_AT);
