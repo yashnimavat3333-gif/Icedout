@@ -7,7 +7,7 @@ function clip(value, max) {
 export function detectInAppBrowser(userAgent = "") {
   const ua = userAgent || (typeof navigator !== "undefined" ? navigator.userAgent : "");
   const isInstagram = /Instagram/i.test(ua);
-  const isFacebook = /FBAN|FBAV|FB_IAB|FB4A/i.test(ua);
+  const isFacebook = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|IABMV/i.test(ua);
   const isMessenger = /Messenger/i.test(ua);
   const isAndroid = /Android/i.test(ua);
   const isApple = /iPhone|iPad|iPod/i.test(ua);
@@ -118,4 +118,23 @@ export function chromeIntentUrl(href) {
   const bare = String(href || "").replace(/^https?:\/\//i, "");
   if (!bare) return "";
   return `intent://${bare}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+}
+
+function safariHref(url) {
+  if (/^https:\/\//i.test(url)) return url.replace(/^https:\/\//i, "x-safari-https://");
+  if (/^http:\/\//i.test(url)) return url.replace(/^http:\/\//i, "x-safari-http://");
+  return url;
+}
+
+export function externalBrowserHref(href, browser) {
+  const url = String(href || "");
+  if (!url) return "";
+  if (browser?.isAndroid) return chromeIntentUrl(url);
+  if (browser?.app === "instagram") {
+    return `instagram://extbrowser/?url=${encodeURIComponent(url)}`;
+  }
+  if (browser?.app === "facebook" || browser?.app === "messenger" || browser?.isApple) {
+    return safariHref(url);
+  }
+  return url;
 }
