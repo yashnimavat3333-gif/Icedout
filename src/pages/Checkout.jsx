@@ -572,7 +572,7 @@ const CheckoutPage = () => {
     const fd = formDataRef.current || formData;
     const items = cartItemsRef.current || cartItems;
     const productLines = items
-      .map((it) => `${it.name || "Item"} x${it.quantity || 1} — $${(Number(it.price) || 0).toFixed(2)}`)
+      .map((it) => `${it.name || "Item"} x${it.quantity || 1}${it.selectedSize ? ` (${it.selectedSize})` : ""} — $${(Number(it.price) || 0).toFixed(2)}`)
       .join("\n");
     const giftLine = cartQualifiesForGift(items)
       ? `\n${PROMO_GIFT_NAME} x1 — $0.00 (${PROMO_GIFT_DETAIL})${cartQualifiesForBracelet(items) ? `\n${SALE_GIFT_NAME} x1 — $0.00` : ""}`
@@ -600,6 +600,7 @@ const CheckoutPage = () => {
       quantity: it.quantity || 1,
       variationName:
         it.selectedVariation?.name ?? it.selectedVariation?.title ?? null,
+      size: it.selectedSize || null,
     }));
     const coupon = appliedCouponRef.current;
     const fd = formDataRef.current || formData;

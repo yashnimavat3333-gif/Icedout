@@ -611,11 +611,12 @@ test("a failed pending save does not open PayPal, and a confirmed capture is not
     imageFileId: IMAGE_ID,
     customerEmail: "customer@example.com",
     trafficSource: "facebook|facebook-app|fbclid:IwAR123",
-    lineItems: [{ productId: "p1", name: "Watch", quantity: 1, variationName: "Gold", unitPrice: 595.57, lineTotal: 595.57, imageFileId: IMAGE_ID }],
+    lineItems: [{ productId: "p1", name: "Watch", quantity: 1, variationName: "Gold", size: "41MM", unitPrice: 595.57, lineTotal: 595.57, imageFileId: IMAGE_ID }],
   }));
   assert.equal(snapshot.customerEmail, "customer@example.com");
   assert.equal(snapshot.src, "facebook|facebook-app|fbclid:IwAR123");
   assert.equal(snapshot.lines[0].variationName, "Gold");
+  assert.equal(snapshot.lines[0].size, "41MM");
   const withoutEmail = JSON.parse(orderSnapshot({
     orderNumber: "ICEY-10050",
     imageFileId: IMAGE_ID,

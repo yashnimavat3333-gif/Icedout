@@ -68,6 +68,7 @@ export function cartLinesForServer(cart) {
       quantity: Math.max(1, Math.floor(Number(it?.quantity) || 1)),
       variationName:
         it?.selectedVariation?.name || it?.selectedVariation?.title || null,
+      size: it?.selectedSize || null,
     }))
     .filter((it) => it.productId);
 }

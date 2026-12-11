@@ -520,6 +520,7 @@ export default function AdminOrders() {
                                 </div>
                                 <div className="text-gray-500 mt-0.5">
                                   Qty: {item.quantity ?? 1}
+                                  {item.size ? ` · Size ${item.size}` : ""}
                                 </div>
                               </div>
                             ))}

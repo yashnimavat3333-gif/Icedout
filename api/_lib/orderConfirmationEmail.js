@@ -42,7 +42,7 @@ export function buildOrderConfirmation({ order, payerEmail } = {}) {
   const itemLines = lines.map((line) => {
     const label = line.gift || line.promotionalGift
       ? `${line.name || "FREE PROMOTIONAL GIFT"} — included`
-      : [line.name || "Item", line.variationName].filter(Boolean).join(" — ");
+      : [line.name || "Item", line.variationName, line.size ? `Size ${line.size}` : ""].filter(Boolean).join(" — ");
     const qty = Math.max(1, Number(line.quantity) || 1);
     return `${qty} × ${label} — ${money(line.lineTotal ?? line.unitPrice)}`;
   });
@@ -69,7 +69,7 @@ export function buildOrderConfirmation({ order, payerEmail } = {}) {
     const title = line.gift || line.promotionalGift
       ? "FREE PROMOTIONAL GIFT"
       : String(line.name || "Item");
-    const detail = line.variationName ? String(line.variationName) : "";
+    const detail = [line.variationName, line.size ? `Size ${line.size}` : ""].filter(Boolean).join(" · ");
     const qty = Math.max(1, Number(line.quantity) || 1);
     return `<tr>
       <td style="padding:10px 0;border-bottom:1px solid #e7e1d6;">${qty} × ${escapeHtml(title)}${detail ? `<br><span style="color:#6d675e;">${escapeHtml(detail)}</span>` : ""}</td>

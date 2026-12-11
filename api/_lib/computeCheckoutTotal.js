@@ -100,7 +100,17 @@ export function buildCatalogLine(doc, line) {
   };
   const variationName = matched ? String(matched.name || matched.title || "").trim() : "";
   if (variationName) item.variationName = variationName;
+  const size = chosenSize(doc, line?.size);
+  if (size) item.size = size;
   return item;
+}
+
+function chosenSize(doc, raw) {
+  const wanted = String(raw || "").trim();
+  if (!wanted) return "";
+  const sizes = Array.isArray(doc?.size) ? doc.size : [];
+  const match = sizes.find((size) => String(size).trim().toLowerCase() === wanted.toLowerCase());
+  return match ? String(match).trim().slice(0, 40) : "";
 }
 
 function roundMoney(n) {
@@ -140,6 +150,7 @@ export async function computeCheckoutTotal({ items, couponCode }) {
       productId,
       quantity,
       variationName: line.variationName || null,
+      size: line.size || null,
     }));
   }
 

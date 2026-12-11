@@ -67,6 +67,8 @@ export function orderSnapshot({ orderNumber, imageFileId, lineItems, customerEma
       };
       const variationName = String(line.variationName || "").trim();
       if (variationName) saved.variationName = variationName;
+      const size = String(line.size || "").trim().slice(0, 40);
+      if (size) saved.size = size;
       if (line.promotionalGift) saved.gift = true;
       return saved;
     }),

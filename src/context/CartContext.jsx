@@ -121,6 +121,7 @@ export const CartProvider = ({ children }) => {
                 image: item.image || p.image,
                 // keep rest of existing fields (variant etc.)
                 ...p,
+                selectedSize: item.selectedSize || p.selectedSize,
               }
             : p
         );
